@@ -25,13 +25,13 @@ hl.config({
   decoration = {
     rounding = 2,
 
-    -- Faint warm glow on the focused window only (#c1bbb3 at ~8%).
+    -- Faint warm glow on the focused window only (#c1bbb3 at ~5%).
     shadow = {
       enabled = true,
       range = 8,
       render_power = 3,
       offset = "0 0",
-      color = "rgba(c1bbb314)",
+      color = "rgba(c1bbb30d)",
       color_inactive = "rgba(00000000)",
     },
   },
