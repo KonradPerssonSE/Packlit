@@ -1,9 +1,9 @@
 # Packlit — Parchment & Plex meets Backlit: warm near-black, parchment text,
-# clean classic-terminal ANSI colors. Grew out of the Carbon theme.
+# clean classic-terminal ANSI colors, brass accent. Grew out of the Carbon theme.
 
 mode = "dark"
 
-accent = "#5fb1cd"
+accent = "#b4965b"
 selection = "#1a1408"
 selection_background = "#1a1408"
 selection_foreground = "#f3eee6"

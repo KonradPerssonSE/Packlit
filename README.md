@@ -1,6 +1,6 @@
 # Packlit
 
-An Omarchy theme: warm near-black with parchment-colored text and clean, classic terminal colors, with a cyan accent. The name joins two design languages, Parchment & Plex and Backlit.
+An Omarchy theme: warm near-black with parchment-colored text and clean, classic terminal colors, with a brass accent (folders in Files) and cyan window borders. The name joins two design languages, Parchment & Plex and Backlit.
 
 ## Install
 
@@ -14,5 +14,4 @@ Then pick Packlit in the theme switcher, or run `omarchy theme set packlit`.
 
 - `colors.toml`: the palette. Omarchy generates every app's colors from it, including the window borders (`hyprland_active_border`, `hyprland_inactive_border`).
 - `backgrounds/`: three near-black wallpapers in the theme's background color.
-- `icons.theme`: Yaru-blue.
 - `hyprland.lua`: 2px window corners and a faint glow on the focused window. When you install a theme from git, Omarchy drops every `.lua` file from it, so you get Omarchy's default corners and no glow. To get them anyway, copy this file into `~/.config/omarchy/themes/packlit/` yourself.
