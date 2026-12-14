@@ -15,3 +15,4 @@ Then pick Packlit in the theme switcher, or run `omarchy theme set packlit`.
 - `colors.toml`: the palette. Omarchy generates every app's colors from it, including the window borders (`hyprland_active_border`, `hyprland_inactive_border`).
 - `backgrounds/`: three near-black wallpapers in the theme's background color.
 - `hyprland.lua`: 2px window corners and a faint glow on the focused window. When you install a theme from git, Omarchy drops every `.lua` file from it, so you get Omarchy's default corners and no glow. To get them anyway, copy this file into `~/.config/omarchy/themes/packlit/` yourself.
+- `chromium.theme`: the seed color (`r,g,b`) for Chrome, Chromium, Edge and Brave. Chrome uses it exactly for the tab strip and works out a lighter toolbar from it. A barely warm near-black gives a warm grey toolbar (`#3e3832`). With the background color as seed, the toolbar comes out brown.
