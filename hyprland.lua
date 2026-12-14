@@ -1,8 +1,27 @@
--- Packlit: Hyprland extras that colors.toml cannot express.
--- Borders come from colors.toml. Note: `omarchy theme install` drops *.lua from
--- git-cloned themes, so only this machine gets the rounding and glow.
+-- Packlit: Hyprland look. A theme's hyprland.lua replaces the generated one,
+-- so the borders are repeated here; keep them in step with colors.toml
+-- (hyprland_active_border / hyprland_inactive_border).
+-- Note: `omarchy theme install` drops *.lua from git-cloned themes; those users
+-- get the borders from colors.toml but default corners and no glow.
+
+local active_border_color = { colors = { "rgba(5fb1cdff)", "rgba(0b7c99ff)" }, angle = 56 }
+local inactive_border_color = "rgba(2e261b4f)"
 
 hl.config({
+  general = {
+    col = {
+      active_border = active_border_color,
+      inactive_border = inactive_border_color,
+    },
+  },
+
+  group = {
+    col = {
+      border_active = active_border_color,
+      border_inactive = inactive_border_color,
+    },
+  },
+
   decoration = {
     rounding = 2,
 
