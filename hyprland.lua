@@ -28,7 +28,7 @@ hl.config({
     -- Faint warm glow on the focused window only (#f1eae0 at ~8%).
     shadow = {
       enabled = true,
-      range = 10,
+      range = 8,
       render_power = 3,
       offset = "0 0",
       color = "rgba(f1eae014)",
