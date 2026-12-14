@@ -1,0 +1,40 @@
+# Packlit — Parchment & Plex meets Backlit: warm near-black, parchment text,
+# clean classic-terminal ANSI colors. Grew out of the Carbon theme.
+
+mode = "dark"
+
+accent = "#5fb1cd"
+selection = "#1a1408"
+selection_background = "#1a1408"
+selection_foreground = "#f3eee6"
+muted = "#a29e98"
+
+background = "#090704"
+dark_background = "#060402"
+darker_background = "#030201"
+lighter_background = "#0e0b07"
+
+foreground = "#f3eee6"
+dark_foreground = "#e4ddd3"
+light_foreground = "#fcf8f1"
+bright_foreground = "#fffbf4"
+
+red = "#e5534b"
+yellow = "#e6b450"
+orange = "#f08a4b"
+green = "#91c45a"
+cyan = "#4fc8b8"
+blue = "#59b0f0"
+magenta = "#c27ae0"
+brown = "#8a6d52"
+
+bright_red = "#f47067"
+bright_yellow = "#f5c96b"
+bright_green = "#a9d977"
+bright_cyan = "#72dccd"
+bright_blue = "#7cc3ff"
+bright_magenta = "#d699f0"
+
+# Window borders (read by the generated hyprland.lua and the shell; survives git install)
+hyprland_active_border = "rgba(5fb1cdff) rgba(0b7c99ff) 56deg"
+hyprland_inactive_border = "rgba(2e261b4f)"
