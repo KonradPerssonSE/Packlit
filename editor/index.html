@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omarchy theme editor</title>
+<meta name="claude:search" content="A visual editor for an Omarchy desktop theme. You pick and tweak every colors.toml color, the window-border gradient, corners, glow and the Chrome seed color, see them live on a mock desktop with bar, terminal, editor, launcher and notification, check contrast, and copy out colors.toml, hyprland.lua and chromium.theme. Works like a color-scheme or theme designer for a Linux tiling desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090704;--bg2:#060402;--bg3:#030201;--bgl:#0e0b07;--fg:#f3eee6;--fgd:#e4ddd3;--fgl:#fcf8f1;--fgb:#fffbf4;--mu:#a29e98;--ac:#b4965b;--sel:#1a1408;--selbg:#1a1408;--selfg:#f3eee6;--b1:#5fb1cd;--b2:#0b7c99;--bang:146deg;--bin:#2e261b4f;--rad:2px;--shadow:0 0 8px #c1bbb30d;--chrome:#0b0a09;--tool:#3e3832;
+--red:#e5534b;--yellow:#e6b450;--green:#91c45a;--cyan:#4fc8b8;--blue:#59b0f0;--magenta:#c27ae0;--orange:#f08a4b;--brown:#8a6d52;--bred:#f47067;--byellow:#f5c96b;--bgreen:#a9d977;--bcyan:#72dccd;--bblue:#7cc3ff;--bmagenta:#d699f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg2);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:color-mix(in srgb,var(--fg) 6%,transparent);border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:6px;padding:9px 14px;min-height:40px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+button.pri{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px clamp(16px,3vw,32px);background:var(--bg);border-bottom:1px solid var(--bgl)}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:700;color:var(--fgb)}
+h1 small{display:block;font-size:15px;font-weight:400;color:var(--mu);margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:1000px){main{grid-template-columns:minmax(380px,460px) minmax(0,1fr)}#stage{position:sticky;top:0;height:100vh;overflow:auto}}
+#side{padding:16px clamp(16px,3vw,28px) 40px;background:var(--bg);border-right:1px solid var(--bgl)}
+h2{font-size:17px;margin:26px 0 4px;color:var(--fgb)}h2:first-child{margin-top:6px}
+.hint{color:var(--mu);font-size:13.5px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 92px 66px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
+.row input[type=color]{width:44px;height:44px;padding:0;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);border-radius:6px;background:none;cursor:pointer}
+.row input[type=color]::-webkit-color-swatch-wrapper{padding:3px}.row input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
+.row .hex,.hex{width:92px;font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:5px;padding:8px 6px}
+.k{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--fgl);overflow-wrap:anywhere}
+.k .u{display:block;font-family:Inter,sans-serif;font-size:12.5px;color:var(--mu);line-height:1.35}
+.k .ch{color:var(--ac);font-weight:600}
+.cr{font-size:12.5px;font-family:"JetBrains Mono",monospace;padding:3px 6px;border-radius:4px;white-space:nowrap;text-align:center}
+.cr.ok{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.cr.bad{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.cr.na{color:var(--mu)}
+.rv{border:0;background:none;padding:0 4px;min-height:0;color:var(--ac);font-size:12.5px;text-decoration:underline}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.ctl input[type=range]{width:100%;accent-color:var(--ac)}
+.warn{border-left:3px solid var(--yellow);padding:8px 12px;background:color-mix(in srgb,var(--yellow) 8%,transparent);font-size:13.5px;margin:10px 0;color:var(--fgl)}
+#stage{background:var(--bg2);padding:16px clamp(12px,2.5vw,28px) 32px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 10px}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+textarea{width:100%;min-height:150px;background:var(--bg3);border:1px solid var(--bgl);border-radius:6px;padding:10px;font:13px/1.5 "JetBrains Mono",monospace}
+pre.out{background:var(--bg3);border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);border-radius:6px;padding:14px;font:13px/1.55 "JetBrains Mono",monospace;margin:0;max-height:420px;color:var(--fgl)}
+.outbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.small{font-size:13px;color:var(--mu)}
+/* ---------- desktop mock ---------- */
+.chrome{display:grid;grid-template-rows:auto auto;border-radius:10px 10px 0 0;overflow:hidden;font:12px Inter,sans-serif;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);border-bottom:0}
+.chrome .tabsr{background:var(--chrome);display:flex;gap:4px;padding:6px 8px 0}
+.chrome .tabsr span{padding:5px 12px;border-radius:7px 7px 0 0;color:#c8c3bd}.chrome .tabsr .on{background:var(--tool);color:#f1ede8}
+.chrome .tool{background:var(--tool);padding:6px 10px}.chrome .tool span{display:block;background:color-mix(in srgb,#000 35%,var(--tool));border-radius:12px;padding:4px 12px;color:#d9d4ce}
+.desk{position:relative;overflow:hidden;aspect-ratio:16/10;min-height:520px;background:var(--wall,var(--bg));background-size:cover;background-position:center;font-family:"JetBrains Mono",monospace;font-size:12.5px;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);border-radius:0 0 10px 10px}
+.bar{display:flex;justify-content:space-between;align-items:center;height:26px;padding:0 10px;background:var(--bg);color:var(--fg);font-size:12px}
+.bar .ws{display:flex;gap:9px}.bar .ws span{color:var(--mu)}.bar .ws .on{color:var(--fg);font-weight:600}
+.bar .rt{display:flex;gap:12px;align-items:center}.bar .rec{color:var(--red)}
+.tiles{position:absolute;inset:34px 8px 8px 8px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+.win{padding:2px;border-radius:calc(var(--rad) + 2px);background:var(--bin);min-height:0}
+.win.act{background:linear-gradient(var(--bang),var(--b1),var(--b2));box-shadow:var(--shadow)}
+.win>div{background:var(--bg);height:100%;border-radius:var(--rad);overflow:hidden;padding:10px 12px;color:var(--fg);line-height:1.55}
+.term .p{color:var(--green)}.term .d{color:var(--blue)}.term .g{color:var(--magenta)}
+.selrow{background:var(--selbg);color:var(--selfg)}
+.blocks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:6px 0}.blocks i{height:14px;border-radius:1px}
+.nv{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:0!important}
+.nv .code{padding:8px 0;overflow:hidden}
+.nv .ln{display:grid;grid-template-columns:32px minmax(0,1fr);white-space:pre}
+.nv .ln b{font-weight:400;color:var(--fgd);text-align:right;padding-right:10px}
+.nv .cur{background:var(--bgl)}.nv .cur b{color:var(--yellow)}
+.nv .st{display:flex;justify-content:space-between;background:var(--bg2);padding:3px 0;font-size:11.5px}
+.nv .st .m{background:var(--ac);color:var(--bg);padding:0 8px;font-weight:600}
+.kw{color:var(--magenta)}.fn{color:var(--blue)}.str{color:var(--green)}.num{color:var(--orange)}.cm{color:var(--mu);font-style:italic}.ty{color:var(--yellow)}.op{color:var(--cyan)}.var{color:var(--red)}
+.right{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;min-height:0}
+.files>div{font-family:Inter,sans-serif;font-size:12.5px}
+.files .fr{display:grid;grid-template-columns:18px minmax(0,1fr) 54px;gap:8px;align-items:center;padding:3px 6px;border-radius:var(--rad)}
+.files .fr.cur{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.files svg{width:16px;height:16px;display:block}
+.files .n{color:var(--fg)}.files .m{color:var(--mu);text-align:right;font-size:11.5px}
+.launch{position:absolute;left:50%;top:50%;translate:-50% -46%;width:min(330px,78%);padding:2px;border-radius:calc(var(--rad) + 2px);background:linear-gradient(var(--bang),var(--b1),var(--b2))}
+.launch>div{background:color-mix(in srgb,var(--bg) 95%,transparent);border-radius:var(--rad);padding:10px;font-family:Inter,sans-serif;font-size:13px}
+.launch .q{border:1px solid color-mix(in srgb,var(--fg) 40%,transparent);border-radius:var(--rad);padding:6px 8px;color:var(--fg);margin-bottom:6px}
+.launch .q span{color:var(--ac)}
+.launch .it{padding:6px 8px;border-radius:var(--rad);color:var(--fg)}
+.launch .it.s{background:color-mix(in srgb,var(--fg) 8%,transparent);outline:1px solid color-mix(in srgb,var(--fg) 25%,transparent);color:var(--ac)}
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 50%,transparent)}
+.note{position:absolute;right:12px;top:36px;width:min(270px,60%);padding:2px;border-radius:calc(var(--rad) + 2px);background:linear-gradient(var(--bang),var(--b1),var(--b2));font-family:Inter,sans-serif}
+.note>div{background:var(--bg);border-radius:var(--rad);padding:9px 11px 0;font-size:12.5px;color:var(--fg)}
+.note b{display:block;color:var(--fgb)}.note .cd{height:3px;background:var(--ac);width:62%;margin-top:8px}
+.lay{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;align-items:center}
+.lay label{display:flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.lay input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
+#walls{display:flex;gap:6px;flex-wrap:wrap}
+.lay .wb{min-height:32px;padding:4px 10px;display:flex;gap:6px;align-items:center}
+.lay .wb i{width:14px;height:14px;border-radius:3px;border:1px solid color-mix(in srgb,var(--fg) 30%,transparent)}
+.swrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:14px}
+.swrow div{border-radius:6px;padding:28px 6px 6px;font:11.5px/1.2 "JetBrains Mono",monospace;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
+@media(max-width:600px){.desk{min-height:640px;aspect-ratio:auto}.tiles{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.row{grid-template-columns:44px minmax(0,1fr) 84px}.row .cr{grid-column:2/4;justify-self:start}.row .hex{width:84px}}
+@media(prefers-reduced-motion:no-preference){.win,.launch,.note{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Packlit <small>Omarchy theme editor · edit the palette, watch the desktop, copy out the theme files</small></h1>
+  <div class="acts">
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="redo" title="Ctrl+Shift+Z">Redo</button>
+    <button id="reset">Reset to loaded</button>
+    <button class="pri" id="jump">Get colors.toml</button>
+  </div>
+</header>
+<main>
+  <section id="side" aria-label="Palette"></section>
+  <section id="stage" aria-label="Preview">
+    <div class="chrome" aria-label="Chrome tab strip and toolbar"><div class="tabsr"><span class="on">Omarchy theme editor</span><span>KonradPerssonSE/Packlit</span></div><div class="tool"><span>github.com/KonradPerssonSE/Packlit</span></div></div>
+    <div class="desk" id="desk">
+      <div class="bar"><div class="ws"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div>Mon 14 Dec 10:42</div><div class="rt"><span class="rec">● REC</span><span>󰕾 62%</span><span>󰁹 ⏻</span></div></div>
+      <div class="tiles">
+        <div class="win act term"><div>
+<div><span class="p">sw@stationwagon</span> <span class="d">~/dev/packlit</span> <span class="g">(main)</span> $ git status -s</div>
+<div><span style="color:var(--green)"> M</span> colors.toml</div>
+<div><span style="color:var(--red)">??</span> notes/palette.md</div>
+<div><span class="p">sw@stationwagon</span> <span class="d">~/dev/packlit</span> $ git diff --stat</div>
+<div class="selrow"> colors.toml | 4 <span style="color:var(--green)">++</span><span style="color:var(--red)">--</span></div>
+<div><span class="p">sw@stationwagon</span> <span class="d">~</span> $ ls</div>
+<div><span style="color:var(--blue);font-weight:600">dev</span>  <span style="color:var(--blue);font-weight:600">Work</span>  <span style="color:var(--green);font-weight:600">bootstrap.sh</span>  <span style="color:var(--cyan)">wall.png</span>  notes.txt</div>
+<div style="color:var(--yellow)">warning: <span style="color:var(--fg)">1 file left unstaged</span></div>
+<div style="color:var(--mu)"># normal 0–7, then bright 8–15</div>
+<div class="blocks" id="blocks"></div>
+<div><span class="p">sw@stationwagon</span> <span class="d">~</span> $ <span style="background:var(--fg);color:var(--bg)"> </span></div>
+        </div></div>
+        <div class="right">
+          <div class="win nv"><div class="nv">
+            <div class="code" id="code"></div>
+            <div class="st"><span><span class="m">NORMAL</span>  theme.lua</span><span style="color:var(--fgd);padding-right:8px">lua  14:9</span></div>
+          </div></div>
+          <div class="win files"><div id="files"></div></div>
+        </div>
+      </div>
+      <div class="scrim" id="scrim"></div>
+      <div class="launch" id="launch"><div>
+        <div class="q">the<span>|</span></div>
+        <div class="it s">Theme switcher</div><div class="it">Theme background</div><div class="it">Files</div>
+      </div></div>
+      <div class="note" id="note"><div><b>Theme applied</b>Packlit is now your theme<div class="cd"></div></div></div>
+    </div>
+    <div class="lay">
+      <label><input type="checkbox" id="showL" checked> Launcher</label>
+      <label><input type="checkbox" id="showN" checked> Notification</label>
+      <label title="Set in ~/.config/hypr/looknfeel.lua on StationWagon, not part of the theme"><input type="checkbox" id="spin" checked> Rotate border (8 s)</label>
+      <span id="walls"></span>
+      <label>Image <input type="file" id="wall" accept="image/*" style="width:auto;max-width:190px"></label>
+    </div>
+    <div class="swrow" id="swrow"></div>
+
+    <div class="tabs" role="tablist" id="outtabs">
+      <button role="tab" aria-selected="true" data-t="toml">colors.toml</button>
+      <button role="tab" aria-selected="false" data-t="lua">hyprland.lua</button>
+      <button role="tab" aria-selected="false" data-t="chrome">chromium.theme</button>
+      <button role="tab" aria-selected="false" data-t="apply">Apply on the machine</button>
+      <button role="tab" aria-selected="false" data-t="import">Load another theme</button>
+    </div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+{
+// ---------- defaults: Packlit as it is in KonradPerssonSE/Packlit (2026-12-14) ----------
+const PACKLIT=`# Packlit — Parchment & Plex meets Backlit: warm near-black, parchment text,
+# clean classic-terminal ANSI colors, brass accent. Grew out of the Carbon theme.
+
+mode = "dark"
+
+accent = "#b4965b"
+selection = "#1a1408"
+selection_background = "#1a1408"
+selection_foreground = "#f3eee6"
+muted = "#a29e98"
+
+background = "#090704"
+dark_background = "#060402"
+darker_background = "#030201"
+lighter_background = "#0e0b07"
+
+foreground = "#f3eee6"
+dark_foreground = "#e4ddd3"
+light_foreground = "#fcf8f1"
+bright_foreground = "#fffbf4"
+
+red = "#e5534b"
+yellow = "#e6b450"
+orange = "#f08a4b"
+green = "#91c45a"
+cyan = "#4fc8b8"
+blue = "#59b0f0"
+magenta = "#c27ae0"
+brown = "#8a6d52"
+
+bright_red = "#f47067"
+bright_yellow = "#f5c96b"
+bright_green = "#a9d977"
+bright_cyan = "#72dccd"
+bright_blue = "#7cc3ff"
+bright_magenta = "#d699f0"
+
+hyprland_active_border = "rgba(5fb1cdff) rgba(0b7c99ff) 56deg"
+hyprland_inactive_border = "rgba(2e261b4f)"
+`;
+const WALLS=['#1a1408','#0e0b07','#000000'];
+// Where each key ends up: from $OMARCHY_PATH/default/themed/*.tpl (Omarchy 4.6)
+const TPL={alacritty:"background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow cyan foreground green magenta muted red selection_background selection_foreground yellow",btop:"accent background blue bright_foreground cyan dark_foreground foreground green lighter_background light_foreground magenta muted red selection yellow",claude:"accent background blue bright_cyan bright_yellow cyan foreground green magenta muted red selection_background yellow",fcitx5:"accent background foreground muted selection",files:"accent",foot:"background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow cyan foreground green muted red selection_background selection_foreground yellow",ghostty:"background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow cyan foreground green magenta muted red selection_background selection_foreground yellow",gum:"accent background bright_foreground foreground muted selection_background selection_foreground",helix:"background blue bright_foreground cyan foreground green lighter_background magenta muted red selection_background selection_foreground yellow",hyprland:"accent hyprland_active_border hyprland_inactive_border",keyboard:"accent",kitty:"accent background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow cyan foreground green magenta muted red selection_background selection_foreground yellow",neovim:"accent background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow brown cyan dark_background darker_background dark_foreground foreground green lighter_background light_foreground magenta muted orange red selection selection_background selection_foreground yellow",obsidian:"accent background blue cyan foreground green magenta muted red selection_background yellow",qt:"accent background blue dark_background foreground green magenta red yellow",shell:"accent background foreground red hyprland_active_border",vscode:"accent background blue bright_blue bright_cyan bright_foreground bright_green bright_magenta bright_red bright_yellow cyan dark_foreground foreground green magenta muted orange red selection_background selection_foreground yellow"};
+const USED={};for(const[t,ks]of Object.entries(TPL))for(const k of ks.split(' '))(USED[k]??=[]).push(t);
+const GROUPS=[
+ {h:'Backgrounds',d:'The window and panel grounds, from main to deepest, plus one lighter step for cursor lines and raised areas.',keys:['background','dark_background','darker_background','lighter_background']},
+ {h:'Text',d:'Body text needs 7:1 against background; the others 3:1.',keys:['foreground','light_foreground','bright_foreground','dark_foreground','muted']},
+ {h:'Accent and selection',d:'Accent colors the folders in Files, selected rows in the launcher and menus, the notification countdown and the keyboard backlight.',keys:['accent','selection','selection_background','selection_foreground']},
+ {h:'Terminal colors',d:'ANSI 1–6 and their bright versions, plus orange and brown that Neovim and VS Code use. Aim for 3:1 against background.',keys:['red','bright_red','green','bright_green','yellow','bright_yellow','blue','bright_blue','magenta','bright_magenta','cyan','bright_cyan','orange','brown']},
+];
+const FG7=['foreground'];
+const SKEY='omarchy-theme-editor-v2';
+let base, st, hist=[], fut=[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- parse / serialise ----------
+function parse(txt){
+  const o={colors:{},head:[]},lines=txt.split(/\r?\n/);let seen=false;
+  for(const l of lines){
+    const m=l.match(/^\s*([a-z_]+)\s*=\s*"([^"]*)"/);
+    if(m){seen=true;o.colors[m[1]]=m[2];continue}
+    if(!seen&&/^\s*#/.test(l))o.head.push(l);
+  }
+  const c=o.colors;o.mode=c.mode||'dark';
+  for(const k in c)if(/^#?[0-9a-f]{6}$/i.test(c[k]))c[k]=(c[k][0]=='#'?c[k]:'#'+c[k]).toLowerCase();
+  const g=parseGrad(c.hyprland_active_border);
+  o.border={c1:g?.[0]||c.accent||'#5fb1cd',c2:g?.[1]||g?.[0]||c.accent||'#5fb1cd',ang:g?.ang??45,a1:g?.al?.[0]??1,a2:g?.al?.[1]??1};
+  const ig=parseGrad(c.hyprland_inactive_border);
+  o.inactive={c:ig?.[0]||'#595959',a:ig?.al?.[0]??(170/255)};
+  delete c.hyprland_active_border;delete c.hyprland_inactive_border;delete c.mode;
+  return o;
+}
+function parseGrad(s){
+  if(!s)return null;const cols=[],al=[];let ang=null;
+  for(const m of s.matchAll(/rgba?\(([0-9a-f]{6})([0-9a-f]{2})?\)/gi)){cols.push('#'+m[1].toLowerCase());al.push(m[2]?parseInt(m[2],16)/255:1)}
+  const a=s.match(/(-?\d+)deg/);if(a)ang=+a[1];
+  return cols.length?Object.assign(cols,{al,ang}):null;
+}
+const h2=a=>Math.round(a*255).toString(16).padStart(2,'0');
+const rgba=(c,a)=>`rgba(${c.slice(1)}${h2(a)})`;
+function borderStr(s){const b=s.border;return b.c1==b.c2&&b.a1==b.a2?rgba(b.c1,b.a1):`${rgba(b.c1,b.a1)} ${rgba(b.c2,b.a2)} ${b.ang}deg`}
+const ORDER=['accent','selection','selection_background','selection_foreground','muted','','background','dark_background','darker_background','lighter_background','','foreground','dark_foreground','light_foreground','bright_foreground','','red','yellow','orange','green','cyan','blue','magenta','brown','','bright_red','bright_yellow','bright_green','bright_cyan','bright_blue','bright_magenta'];
+function toToml(s){
+  const out=[...s.head];if(out.length)out.push('');
+  out.push(`mode = "${s.mode}"`,'');
+  for(const k of ORDER){if(!k){out.push('');continue}if(s.colors[k])out.push(`${k} = "${s.colors[k]}"`)}
+  const rest=Object.keys(s.colors).filter(k=>!ORDER.includes(k));
+  if(rest.length){out.push('');for(const k of rest)out.push(`${k} = "${s.colors[k]}"`)}
+  out.push('','# Window borders (read by the generated hyprland.lua and the shell; survives git install)');
+  out.push(`hyprland_active_border = "${borderStr(s)}"`);
+  out.push(`hyprland_inactive_border = "${rgba(s.inactive.c,s.inactive.a)}"`);
+  return out.join('\n').replace(/\n{3,}/g,'\n\n')+'\n';
+}
+function toLua(s){
+  const b=s.border,act=b.c1==b.c2&&b.a1==b.a2?`"${rgba(b.c1,b.a1)}"`:`{ colors = { "${rgba(b.c1,b.a1)}", "${rgba(b.c2,b.a2)}" }, angle = ${b.ang} }`;
+  return `-- ${s.name}: Hyprland look. A theme's hyprland.lua replaces the generated one,
+-- so the borders are repeated here; keep them in step with colors.toml
+-- (hyprland_active_border / hyprland_inactive_border).
+-- Note: \`omarchy theme install\` drops *.lua from git-cloned themes; those users
+-- get the borders from colors.toml but default corners and no glow.
+
+local active_border_color = ${act}
+local inactive_border_color = "${rgba(s.inactive.c,s.inactive.a)}"
+
+hl.config({
+  general = {
+    col = {
+      active_border = active_border_color,
+      inactive_border = inactive_border_color,
+    },
+  },
+
+  group = {
+    col = {
+      border_active = active_border_color,
+      border_inactive = inactive_border_color,
+    },
+  },
+
+  decoration = {
+    rounding = ${s.rad},
+${s.shadow?`
+    -- Faint warm glow on the focused window only (${s.scol} at ~${Math.round(s.salpha*100)}%).
+    shadow = {
+      enabled = true,
+      range = ${s.srange},
+      render_power = 3,
+      offset = "0 0",
+      color = "${rgba(s.scol,s.salpha)}",
+      color_inactive = "rgba(00000000)",
+    },
+`:`
+    shadow = { enabled = false },
+`}  },
+})
+`;
+}
+const rgbStr=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+
+// ---------- colour maths ----------
+function lum(hex){const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const NO_CR=['background','dark_background','darker_background','lighter_background','selection','selection_background'];
+// Chrome's toolbar, measured on StationWagon: seed → toolbar. Others are estimated between these.
+const TOOLBAR={'#090704':'#473620','#0b0a09':'#3e3832','#0a0a0a':'#3a3a3a','#000000':'#353535','#0c0a08':'#43382c','#0e0b07':'#463724'};
+function toolbar(seed){
+  if(TOOLBAR[seed])return TOOLBAR[seed];
+  const v=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)),mx=Math.max(...v),mn=Math.min(...v),chroma=mx-mn;
+  // a darker seed still gives a ~#353535 toolbar; chroma pulls it toward brown/the hue
+  const t=v.map(c=>Math.round(53+(c-mn)*Math.min(chroma,6)*1.1+mx*.4));
+  return '#'+t.map(x=>Math.min(255,x).toString(16).padStart(2,'0')).join('');
+}
+
+// ---------- state ----------
+function fresh(txt,name){const p=parse(txt);return {name:name||'Packlit',slug:(name||'Packlit').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),mode:p.mode,head:p.head,colors:p.colors,border:p.border,inactive:p.inactive,rad:2,shadow:true,srange:8,scol:'#c1bbb3',salpha:.05,chrome:'#0b0a09'}}
+function load(){
+  try{const j=JSON.parse(localStorage.getItem(SKEY));if(j&&j.base&&j.st){base=j.base;st=j.st;return}}catch(e){}
+  base=fresh(PACKLIT,'Packlit');st=structuredClone(base);
+}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify({base,st}))}catch(e){}}
+function commit(fn){hist.push(structuredClone(st));if(hist.length>200)hist.shift();fut=[];fn();save();paint()}
+let typing=null;
+function live(fn){ // coalesce slider/picker drags into one undo step
+  if(!typing){hist.push(structuredClone(st));fut=[]}
+  clearTimeout(typing);typing=setTimeout(()=>typing=null,600);fn();save();paint();
+}
+
+// ---------- side panel ----------
+function swRow(k){
+  const v=st.colors[k]||'#000000',ch=base.colors[k]!==v;
+  let cr='';
+  if(!NO_CR.includes(k)){const r=ratio(v,st.colors.background),need=FG7.includes(k)?7:3;cr=`<span class="cr ${r>=need?'ok':'bad'}" title="Contrast against background, needs ${need}:1">${r.toFixed(1)}:1</span>`}
+  else cr=`<span class="cr na">—</span>`;
+  const used=(USED[k]||[]).join(', ');
+  return `<div class="row" data-k="${k}"><input type="color" value="${v}" aria-label="${k}"><span class="k">${k}${ch?` <span class="ch">· changed</span> <button class="rv" data-rv="${k}">revert</button>`:''}<span class="u">${used?'Used by '+used:'—'}</span></span><input class="hex" value="${v}" spellcheck="false" aria-label="${k} hex">${cr}</div>`;
+}
+const pick=(id,v,label,sub)=>`<div class="row"><input type="color" id="${id}" value="${v}" aria-label="${label}"><span class="k">${label}<span class="u">${sub}</span></span><input class="hex" id="${id}h" value="${v}" spellcheck="false"><span></span></div>`;
+function side(){
+  const b=st.border,ib=st.inactive;
+  $('#side').innerHTML=`
+  <h2>Theme</h2>
+  <div class="ctl"><label for="nm">Name</label><input id="nm" class="hex" style="width:170px" value="${esc(st.name)}"></div>
+  <div class="ctl"><label for="mode">Mode</label><select id="mode" class="hex" style="width:170px"><option ${st.mode=='dark'?'selected':''}>dark</option><option ${st.mode=='light'?'selected':''}>light</option></select></div>
+  ${GROUPS.map(g=>`<h2>${g.h}</h2><p class="hint">${g.d}</p>${g.keys.map(swRow).join('')}`).join('')}
+  <h2>Window borders</h2>
+  <p class="hint">Stored in colors.toml as <code>hyprland_active_border</code> and <code>hyprland_inactive_border</code>, and repeated in hyprland.lua. The launcher, popups, notifications, lock screen and polkit prompt reuse the active border.</p>
+  ${pick('b1',b.c1,'active, start','gradient first stop')}
+  ${pick('b2',b.c2,'active, end','same as start = solid border')}
+  <div class="ctl"><label for="bang">Gradient angle: <b id="bangv">${b.ang}°</b></label><input type="range" id="bang" min="0" max="359" value="${b.ang}"></div>
+  ${pick('ic',ib.c,'inactive','unfocused windows')}
+  <div class="ctl"><label for="ia">Inactive opacity: <b id="iav">${Math.round(ib.a*100)}%</b></label><input type="range" id="ia" min="0" max="100" value="${Math.round(ib.a*100)}"></div>
+  <h2>Corners and glow</h2>
+  <div class="warn">These live in <code>hyprland.lua</code>. Your own machine keeps them, but <code>omarchy theme install</code> drops every .lua file from a theme cloned from git, so other people get Omarchy's default corners and no glow.</div>
+  <div class="ctl"><label for="rad">Window rounding: <b id="radv">${st.rad}px</b></label><input type="range" id="rad" min="0" max="16" value="${st.rad}"></div>
+  <div class="lay"><label><input type="checkbox" id="shadow" ${st.shadow?'checked':''}> Glow on the focused window</label></div>
+  ${pick('sc',st.scol,'glow color','the halo around the focused window')}
+  <div class="ctl"><label for="sr">Glow spread: <b id="srv">${st.srange}px</b></label><input type="range" id="sr" min="0" max="30" value="${st.srange}"></div>
+  <div class="ctl"><label for="sa">Glow opacity: <b id="sav">${Math.round(st.salpha*100)}%</b></label><input type="range" id="sa" min="0" max="40" value="${Math.round(st.salpha*100)}"></div>
+  <h2>Chrome</h2>
+  <p class="hint">One seed color in <code>chromium.theme</code>. Chrome paints the tab strip in exactly this color and works out a lighter toolbar itself: never darker than about #353535, and browner the more color the seed has. The toolbar in the preview uses values measured on StationWagon, estimated for other seeds. Survives a git install.</p>
+  ${pick('cs',st.chrome,'seed','tab strip; toolbar ≈ <span id="tbv">'+toolbar(st.chrome)+'</span>')}
+  `;
+}
+
+// ---------- preview ----------
+const CODE=[
+ ['cm','-- Packlit palette, read at login'],
+ ['', '<span class="kw">local</span> <span class="var">theme</span> <span class="op">=</span> <span class="fn">require</span>(<span class="str">"omarchy.theme"</span>)'],
+ ['',''],
+ ['','<span class="kw">local function</span> <span class="fn">border</span>(<span class="var">c</span>, <span class="var">deg</span>)'],
+ ['','  <span class="kw">if not</span> <span class="var">c</span> <span class="kw">then return</span> <span class="ty">nil</span> <span class="kw">end</span>'],
+ ['cur','  <span class="kw">return</span> { colors <span class="op">=</span> <span class="var">c</span>, angle <span class="op">=</span> <span class="var">deg</span> <span class="kw">or</span> <span class="num">56</span> }'],
+ ['','<span class="kw">end</span>'],
+ ['',''],
+ ['','<span class="ty">Theme</span>.<span class="fn">apply</span>(<span class="str">"packlit"</span>, { rounding <span class="op">=</span> <span class="num">2</span> })'],
+ ['','<span style="color:var(--brown)">-- TODO</span>: <span style="color:var(--red)">error</span> <span style="color:var(--yellow)">warn</span> <span style="color:var(--cyan)">info</span>'],
+];
+const FOLDER='<svg viewBox="0 0 16 16"><path fill="var(--ac)" d="M1 3.5A1.5 1.5 0 0 1 2.5 2h3.6l1.5 1.6h5.9A1.5 1.5 0 0 1 15 5.1v7.4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z"/></svg>';
+const FILE='<svg viewBox="0 0 16 16"><path fill="none" stroke="var(--mu)" d="M3.5 1.5h6l3 3v10h-9z"/></svg>';
+const FILES=[[1,'backgrounds','3 items'],[1,'editor','1 item',1],[0,'chromium.theme','6 B'],[0,'colors.toml','1 KB'],[0,'hyprland.lua','1 KB'],[0,'README.md','2 KB']];
+let ang=0,raf=0,last=0;
+function spin(t){if(last)ang=(ang+(t-last)*360/8000)%360;last=t;document.documentElement.style.setProperty('--bang',(90+st.border.ang+ang)+'deg');raf=requestAnimationFrame(spin)}
+function setSpin(on){cancelAnimationFrame(raf);last=0;if(on&&!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(spin);else{ang=0;document.documentElement.style.setProperty('--bang',(90+st.border.ang)+'deg')}}
+function paint(){
+  const c=st.colors,r=document.documentElement.style,set=(n,v)=>v&&r.setProperty(n,v);
+  const map={'--bg':'background','--bg2':'dark_background','--bg3':'darker_background','--bgl':'lighter_background','--fg':'foreground','--fgd':'dark_foreground','--fgl':'light_foreground','--fgb':'bright_foreground','--mu':'muted','--ac':'accent','--sel':'selection','--selbg':'selection_background','--selfg':'selection_foreground','--red':'red','--yellow':'yellow','--green':'green','--cyan':'cyan','--blue':'blue','--magenta':'magenta','--orange':'orange','--brown':'brown','--bred':'bright_red','--byellow':'bright_yellow','--bgreen':'bright_green','--bcyan':'bright_cyan','--bblue':'bright_blue','--bmagenta':'bright_magenta'};
+  for(const[v,k]of Object.entries(map))set(v,c[k]);
+  const b=st.border;
+  set('--b1',b.c1+h2(b.a1));set('--b2',b.c2+h2(b.a2));if(!raf)set('--bang',(90+b.ang)+'deg');
+  set('--bin',st.inactive.c+h2(st.inactive.a));set('--rad',st.rad+'px');
+  set('--shadow',st.shadow?`0 0 ${st.srange}px ${st.scol}${h2(st.salpha)}`:'none');
+  set('--chrome',st.chrome);set('--tool',toolbar(st.chrome));
+  document.documentElement.style.colorScheme=st.mode;
+  $('#ttl').firstChild.textContent=st.name+' ';
+  $('#note').querySelector('div').childNodes[1].textContent=st.name+' is now your theme';
+  $('#blocks').innerHTML=['background','red','green','yellow','blue','magenta','cyan','foreground','muted','bright_red','bright_green','bright_yellow','bright_blue','bright_magenta','bright_cyan','bright_foreground'].map(k=>`<i style="background:${c[k]}" title="${k}"></i>`).join('');
+  $('#code').innerHTML=CODE.map(([cl,h],i)=>`<div class="ln ${cl=='cur'?'cur':''}"><b>${i+1}</b><span class="${cl=='cm'?'cm':''}">${cl=='cm'?esc(h):h||' '}</span></div>`).join('');
+  $('#files').innerHTML=FILES.map(([d,n,m,cur])=>`<div class="fr ${cur?'cur':''}">${d?FOLDER:FILE}<span class="n">${n}</span><span class="m">${m}</span></div>`).join('');
+  $('#swrow').innerHTML=Object.keys(c).map(k=>`<div style="background:${c[k]};color:${lum(c[k])>.25?'#000':'#fff'}">${k.replace('_','<br>_')}</div>`).join('');
+  $('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
+  syncSide();out();
+}
+function syncSide(){
+  // update fields in place so focus and pickers stay open
+  for(const row of document.querySelectorAll('#side .row[data-k]')){
+    const k=row.dataset.k,v=st.colors[k],p=row.children[0],h=row.children[2];
+    if(document.activeElement!==p)p.value=v;if(document.activeElement!==h)h.value=v;
+    const cr=row.children[3];
+    if(!NO_CR.includes(k)){const r2=ratio(v,st.colors.background),need=FG7.includes(k)?7:3;cr.className='cr '+(r2>=need?'ok':'bad');cr.textContent=r2.toFixed(1)+':1'}
+    const ch=base.colors[k]!==v,kk=row.children[1],has=!!kk.querySelector('.ch');
+    if(ch!==has){const u=kk.querySelector('.u').outerHTML;kk.innerHTML=k+(ch?` <span class="ch">· changed</span> <button class="rv" data-rv="${k}">revert</button>`:'')+u}
+  }
+  const b=st.border;
+  for(const[id,v]of[['b1',b.c1],['b2',b.c2],['ic',st.inactive.c],['sc',st.scol],['cs',st.chrome]])for(const e of[$('#'+id),$('#'+id+'h')])if(e&&document.activeElement!==e)e.value=v;
+  const t=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};
+  t('bangv',b.ang+'°');t('iav',Math.round(st.inactive.a*100)+'%');t('radv',st.rad+'px');t('sav',Math.round(st.salpha*100)+'%');t('srv',st.srange+'px');t('tbv',toolbar(st.chrome));
+}
+
+// ---------- output ----------
+let tab='toml';
+function out(){
+  const o=$('#out'),slug=st.slug||'packlit',dir=`~/.config/omarchy/themes/${esc(slug)}`;
+  if(tab=='toml'){
+    const n=Object.keys(st.colors).filter(k=>base.colors[k]!==st.colors[k]).length;
+    o.innerHTML=`<div class="outbar"><button class="pri" data-copy="toml">Copy colors.toml</button><span class="small">${n?n+' color'+(n>1?'s':'')+' changed since loaded':'No colors changed yet'} · goes in <code>${dir}/colors.toml</code></span></div><pre class="out" id="pre"></pre>`;
+    $('#pre').textContent=toToml(st);
+  }else if(tab=='lua'){
+    o.innerHTML=`<div class="outbar"><button class="pri" data-copy="lua">Copy hyprland.lua</button><span class="small">Borders, corners and glow. It replaces Omarchy's generated file, so it repeats the borders from colors.toml. Your machine only.</span></div><pre class="out" id="pre"></pre>`;
+    $('#pre').textContent=toLua(st);
+  }else if(tab=='chrome'){
+    o.innerHTML=`<div class="outbar"><button class="pri" data-copy="chrome">Copy chromium.theme</button><span class="small">The seed as r,g,b. Goes in <code>${dir}/chromium.theme</code>.</span></div><pre class="out" id="pre"></pre>`;
+    $('#pre').textContent=rgbStr(st.chrome)+'\n';
+  }else if(tab=='apply'){
+    const cmd=`wl-paste > ${dir}/colors.toml && omarchy theme set ${slug}`;
+    o.innerHTML=`<p class="small" style="font-size:14px;color:var(--fgl)">1. Press <b>Copy colors.toml</b> on the first tab.<br>2. In a terminal on the machine, run this. It overwrites the theme's colors.toml with what you copied and re-applies the theme, which regenerates every app's colors. Swap the file name for hyprland.lua or chromium.theme to do the same with those.</p><div class="outbar"><button data-copy="cmd">Copy command</button></div><pre class="out" id="pre"></pre><p class="small">On StationWagon the theme folder links to the repo at <code>~/dev/packlit</code>, so this writes straight into the repo; commit and push from there. If you change the border colors, update hyprland.lua too. Or paste the files to Claude Code and ask it to save, apply, check and push them.</p>`;
+    $('#pre').textContent=cmd;
+  }else{
+    o.innerHTML=`<p class="small" style="font-size:14px;color:var(--fgl)">Paste any Omarchy <code>colors.toml</code> (a stock theme from <code>/usr/share/omarchy/themes/</code>, the Aether one, a theme repo) to start from it. Corners, glow and the Chrome seed reset to Packlit's. Undo brings back what you had.</p><textarea id="imp" placeholder='accent = "#…"'></textarea><div class="outbar"><input class="hex" id="impn" style="width:180px" placeholder="Theme name"><button class="pri" id="doimp">Load</button><button id="dodef">Back to Packlit</button></div>`;
+  }
+}
+async function copy(kind,btn){
+  const txt=kind=='toml'?toToml(st):kind=='lua'?toLua(st):$('#pre').textContent;
+  try{await navigator.clipboard.writeText(txt);btn.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('#pre'));getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='Selected — press Ctrl+C'}
+  setTimeout(()=>out(),1600);
+}
+
+// ---------- events ----------
+const okHex=v=>/^#?[0-9a-f]{6}$/i.test(v.trim());
+const nHex=v=>(v.trim()[0]=='#'?v.trim():'#'+v.trim()).toLowerCase();
+$('#side').addEventListener('input',e=>{
+  const t=e.target,row=t.closest('.row[data-k]');
+  if(row){const k=row.dataset.k;if(t.type=='color')live(()=>st.colors[k]=t.value);else if(okHex(t.value))live(()=>st.colors[k]=nHex(t.value));return}
+  const id=t.id,v=t.value,b=st.border;
+  const hx=f=>()=>okHex(v)&&f(nHex(v));
+  const act={b1:()=>b.c1=v,b2:()=>b.c2=v,ic:()=>st.inactive.c=v,sc:()=>st.scol=v,cs:()=>st.chrome=v,
+    b1h:hx(x=>b.c1=x),b2h:hx(x=>b.c2=x),ich:hx(x=>st.inactive.c=x),sch:hx(x=>st.scol=x),csh:hx(x=>st.chrome=x),
+    bang:()=>b.ang=+v,ia:()=>st.inactive.a=v/100,rad:()=>st.rad=+v,sa:()=>st.salpha=v/100,sr:()=>st.srange=+v,
+    nm:()=>{st.name=v||'Theme';st.slug=st.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}}[id];
+  if(act)live(act);
+});
+$('#side').addEventListener('change',e=>{
+  if(e.target.id=='mode')commit(()=>st.mode=e.target.value);
+  if(e.target.id=='shadow')commit(()=>st.shadow=e.target.checked);
+});
+$('#side').addEventListener('click',e=>{const k=e.target.dataset?.rv;if(k)commit(()=>st.colors[k]=base.colors[k])});
+function undo(){if(!hist.length)return;fut.push(structuredClone(st));st=hist.pop();save();side();paint()}
+function redo(){if(!fut.length)return;hist.push(structuredClone(st));st=fut.pop();save();side();paint()}
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
+$('#reset').onclick=()=>{commit(()=>st=structuredClone(base));side();paint()};
+$('#jump').onclick=()=>{tab='toml';tabs();$('#outtabs').scrollIntoView({behavior:'smooth'})};
+function tabs(){for(const b of document.querySelectorAll('#outtabs button'))b.setAttribute('aria-selected',b.dataset.t==tab);out()}
+$('#outtabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){tab=t;tabs()}});
+$('#out').addEventListener('click',e=>{
+  const c=e.target.dataset.copy;if(c)return copy(c,e.target);
+  if(e.target.id=='doimp'){const txt=$('#imp').value;if(!/=\s*"/.test(txt))return;const nm=$('#impn').value.trim()||'Imported';
+    hist.push(structuredClone(st));const f=fresh(txt,nm);base=structuredClone(f);st=f;save();side();paint();tab='toml';tabs()}
+  if(e.target.id=='dodef'){hist.push(structuredClone(st));try{localStorage.removeItem(SKEY)}catch(x){}load();side();paint()}
+});
+$('#showL').onchange=e=>{$('#launch').hidden=$('#scrim').hidden=!e.target.checked};
+$('#showN').onchange=e=>{$('#note').hidden=!e.target.checked};
+$('#spin').onchange=e=>setSpin(e.target.checked);
+$('#walls').innerHTML=WALLS.map(w=>`<button class="wb" data-w="${w}"><i style="background:${w}"></i>${w}</button>`).join(' ');
+$('#walls').addEventListener('click',e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w)$('#desk').style.setProperty('--wall',w)});
+$('#wall').onchange=e=>{const f=e.target.files[0];if(f)$('#desk').style.setProperty('--wall',`url(${URL.createObjectURL(f)}) center/cover`)};
+$('#desk').style.setProperty('--wall',WALLS[0]);
+
+load();side();paint();setSpin(true);
+}
+</script>
+</body>
+</html>
