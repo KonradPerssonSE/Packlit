@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packlit for Windows 11</title>
+<meta name="claude:search" content="A demo of the Packlit theme on Windows 11. A mock desktop with a Settings window, a Windows Terminal window and the taskbar shows what the theme colors, next to a list of every color with its swatch and hex value. You can edit each color, see it live on the mock desktop, and copy out the theme file and the terminal color scheme. Works like a theme preview and color scheme editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: the mock desktop and the files stay in view on the left, the color list scrolls on the right; one column on a phone. */
+:root{
+  color-scheme:dark;
+  /* page (Backlit with the Packlit palette, fixed) */
+  --ground:#030201; --lift:#090704; --full:#fcf8f1; --soft:#e4ddd3; --dimmed:#a29e98;
+  --ghost:color-mix(in oklch,var(--dimmed) 45%,var(--ground));
+  --line:color-mix(in oklch,var(--dimmed) 14%,var(--ground));
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --win:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  /* theme (set from script) */
+  --accent:#b4965b; --wallpaper:#1a1408;
+  /* what Windows derives itself (approximated here) */
+  --accent-light:color-mix(in oklch,var(--accent) 62%,white);
+  --mica:color-mix(in oklch,#202020 88%,var(--wallpaper));
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--soft);font:15px/1.5 var(--sans);overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:600;color:var(--full);text-wrap:balance}
+h2{font-size:16px;font-weight:600;color:var(--full)}
+.dim{color:var(--dimmed)}
+.mono{font-family:var(--mono);font-size:12.5px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:1px solid var(--full);outline-offset:3px}
+/* buttons are lit words */
+.word{background:none;border:0;padding:10px 0;min-height:40px;cursor:pointer;font:500 12.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dimmed);transition:color .15s}
+.word:hover,.word:focus-visible,.word[aria-pressed=true],.word[aria-selected=true]{color:var(--full)}
+.words{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:28px 16px 64px;max-width:1500px;margin:0 auto}
+header{display:grid;gap:8px;max-width:62ch}
+@media(min-width:1000px){
+  .page{grid-template-columns:minmax(0,1.25fr) minmax(360px,.75fr);gap:40px 56px;padding:40px 40px 80px}
+  header{grid-column:1/-1}
+  .stage{position:sticky;top:24px;align-self:start}
+}
+.stage{display:grid;gap:28px}
+@media(max-width:999px){.stage{display:contents}.files{order:3}}
+
+/* ---------- mock Windows 11 desktop ---------- */
+.desk{background:var(--wallpaper);font:12px/1.4 var(--win);color:#fff;border-radius:2px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 12px 0;overflow:hidden}
+.win{background:var(--mica);border:1px solid #ffffff1f;border-radius:8px;overflow:hidden}
+.tb{display:flex;align-items:center;gap:8px;height:32px;padding-left:12px;color:#ffffffc9}
+.tb .cap{margin-left:auto;display:flex}
+.tb .cap i{width:40px;height:32px;display:grid;place-items:center;font-style:normal;font-size:10px;color:#ffffffb0}
+.set{display:grid;grid-template-columns:118px minmax(0,1fr)}
+.nav{padding:4px 6px 12px;display:grid;gap:2px;align-content:start}
+.nav span{padding:6px 10px;border-radius:4px;position:relative;color:#ffffffd0}
+.nav .on{background:#ffffff12;color:#fff}
+.nav .on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--accent-light)}
+.pane{padding:2px 14px 14px 8px;display:grid;gap:5px}
+.pane h3{margin:0 0 6px;font-size:17px;font-weight:600}
+.pane h3 span{color:#ffffff9c;font-weight:400}
+.srow{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #0000002e;border-radius:4px;padding:9px 12px;min-height:40px}
+.srow b{font-weight:400;flex:1}
+.srow small{color:#ffffff9c;font-size:12px}
+.tog{width:36px;height:18px;border-radius:9px;border:1px solid #ffffff8a;position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;background:#ffffffc9}
+.tog.on{background:var(--accent-light);border-color:var(--accent-light)}
+.tog.on::after{left:21px;background:#000}
+.sw{width:22px;height:22px;border-radius:4px;background:var(--accent);flex:none}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.btn{background:var(--accent-light);color:#000;border-radius:4px;padding:5px 14px}
+.btn.plain{background:#ffffff14;color:#fff}
+.lnk{color:var(--accent-light)}
+.field{background:#ffffff0d;border-radius:4px;border-bottom:2px solid var(--accent-light);padding:5px 10px;flex:1;min-width:110px;color:#ffffffc9}
+.term .tb{background:#202020;padding-left:8px;align-items:end}
+.tab{background:var(--t-background);border-radius:6px 6px 0 0;padding:6px 14px 7px;color:#fff}
+.term pre{margin:0;padding:10px 12px 12px;background:var(--t-background);color:var(--t-foreground);font:12px/1.55 "Cascadia Mono",var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.term .cur{background:var(--t-cursorColor);color:var(--t-background)}
+.term .sel{background:var(--t-selectionBackground)}
+.chips{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:0 12px 12px;background:var(--t-background)}
+.chips i{height:12px;border-radius:1px}
+.task{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0 -12px;padding:0 12px;background:color-mix(in oklch,#1c1c1c 88%,var(--wallpaper));border-top:1px solid #ffffff14;position:relative}
+.task .ic{width:34px;height:34px;border-radius:4px;display:grid;place-items:center;position:relative}
+.task .ic.on{background:#ffffff14}
+.task .ic.on::after{content:"";position:absolute;bottom:1px;left:10px;right:10px;height:3px;border-radius:2px;background:var(--accent-light)}
+.task .ic.run::after{content:"";position:absolute;bottom:1px;left:14px;right:14px;height:3px;border-radius:2px;background:#ffffff80}
+.logo{display:grid;grid-template-columns:8px 8px;gap:1.5px}
+.logo i{width:8px;height:8px;background:var(--accent-light)}
+.glyph{width:16px;height:16px;border-radius:3px;background:#ffffffb0}
+.glyph.t{background:#000;border:1px solid #ffffff80}
+.clock{position:absolute;right:12px;text-align:right;font-size:11px;line-height:1.3;color:#ffffffe0}
+[data-k]{cursor:pointer}
+.hl{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:760px){
+  .desk{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto auto auto;padding:22px 22px 0;gap:0}
+  .desk .settings{grid-column:1/9;grid-row:1/3;margin-bottom:38px}
+  .desk .term{grid-column:5/13;grid-row:2/4;z-index:1;margin-top:150px;box-shadow:0 16px 40px #00000070}
+  .desk .settings{opacity:.96}
+  .task{grid-column:1/-1;grid-row:4;margin:22px -22px 0}
+}
+
+/* ---------- files ---------- */
+.files{display:grid;gap:8px}
+textarea{width:100%;height:190px;resize:vertical;background:var(--lift);border:0;border-radius:2px;padding:14px;font:12.5px/1.6 var(--mono);color:var(--soft);white-space:pre;overflow:auto}
+
+/* ---------- color list ---------- */
+.list{display:grid;gap:36px;align-content:start}
+.group{display:grid;gap:6px}
+.group>p{max-width:56ch;margin-bottom:6px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) 78px;gap:4px 14px;align-items:center;padding:7px 0;color:var(--dimmed);transition:color .15s}
+.row:hover,.row:focus-within{color:var(--full)}
+.row .n{display:grid}
+.row .n b{font-weight:500;color:var(--soft)}
+.row:hover .n b,.row:focus-within .n b{color:var(--full)}
+.row .n span{font-size:13px}
+.row input[type=color]{width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer;border-radius:2px}
+.row input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.row input[type=color]::-webkit-color-swatch{border:1px solid var(--line);border-radius:2px}
+.row input[type=color]::-moz-color-swatch{border:1px solid var(--line);border-radius:2px}
+.row input[type=text]{width:78px;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 0;font:12.5px var(--mono);color:inherit}
+.row input[type=text]:focus{outline:0;border-bottom-color:var(--full)}
+.row .meta{grid-column:2/-1;display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);color:var(--ghost)}
+.row:hover .meta,.row:focus-within .meta{color:var(--dimmed)}
+.row .meta .low{color:#f47067}
+.fixed{grid-template-columns:36px minmax(0,1fr)}
+.fixed .box{width:36px;height:36px;border-radius:2px;border:1px solid var(--line)}
+.keeps{display:grid;gap:10px;padding:0;margin:0;list-style:none;max-width:56ch}
+.keeps b{font-weight:500;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Packlit for Windows 11</h1>
+    <p class="dim">What the theme colors on Windows, and with which color. Change a color and the desktop and the files follow. Point at a color to see where it lands.</p>
+  </header>
+
+  <div class="stage">
+    <div class="desk" id="desk" data-k="wallpaper" aria-label="Mock Windows 11 desktop">
+      <div class="win settings">
+        <div class="tb">Settings<span class="cap"><i>&#x2500;</i><i>&#x25A1;</i><i>&#x2715;</i></span></div>
+        <div class="set">
+          <div class="nav"><span>System</span><span>Network</span><span class="on" data-k="accent">Personalization</span><span>Apps</span><span>Accounts</span></div>
+          <div class="pane">
+            <h3><span>Personalization &rsaquo;</span> Colors</h3>
+            <div class="srow"><b>Choose your mode</b><small>Dark</small></div>
+            <div class="srow"><b>Accent color</b><small>Manual</small><span class="sw" data-k="accent"></span></div>
+            <div class="srow"><b>Transparency effects</b><small>On</small><span class="tog on" data-k="accent"></span></div>
+            <div class="srow"><b>Show accent color on title bars and window borders</b><small>Off</small><span class="tog"></span></div>
+            <div class="acts"><span class="field" data-k="accent">Search settings</span><span class="btn" data-k="accent">Apply</span><span class="btn plain">Cancel</span><span class="lnk" data-k="accent">Related settings</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="win term">
+        <div class="tb"><span class="tab" data-k="background">PowerShell</span><span class="cap"><i>&#x2500;</i><i>&#x25A1;</i><i>&#x2715;</i></span></div>
+<pre data-k="background"><span data-k="green">PS</span> <span data-k="blue">C:\dev\Packlit</span> <span data-k="purple">(main)</span><span data-k="foreground">&gt; git status</span>
+<span data-k="foreground">On branch main</span>
+  <span data-k="green">new file:   windows/install.ps1</span>
+  <span data-k="red">modified:   README.md</span>
+<span data-k="yellow">warning:</span> LF will be replaced by CRLF
+<span data-k="cyan">https://github.com/KonradPerssonSE/Packlit</span>
+<span data-k="brightBlack"># selected text sits on the selection color</span>
+<span class="sel" data-k="selectionBackground">colors.toml  hyprland.lua  windows</span>
+<span data-k="brightBlue">PS</span> <span data-k="white">C:\dev\Packlit</span>&gt; <span class="cur" data-k="cursorColor">&nbsp;</span></pre>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="task">
+        <span class="ic"><span class="logo" data-k="accent"><i></i><i></i><i></i><i></i></span></span>
+        <span class="ic run"><span class="glyph"></span></span>
+        <span class="ic on" data-k="accent"><span class="glyph t"></span></span>
+        <span class="clock">12:28<br>2026-12-21</span>
+      </div>
+    </div>
+
+    <div class="files">
+      <div class="words" role="tablist">
+        <button class="word" role="tab" id="tab-theme" data-tab="theme">Packlit.theme.template</button>
+        <button class="word" role="tab" id="tab-term" data-tab="term">packlit.terminal.json</button>
+        <button class="word" id="copy" style="margin-left:auto">Copy</button>
+        <button class="word" id="reset">Reset colors</button>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="File contents"></textarea>
+      <p class="dim" id="note" style="font-size:13px"></p>
+    </div>
+  </div>
+
+  <div class="list">
+    <section class="group" id="g-win">
+      <h2>Windows</h2>
+      <p class="dim">The theme file sets three things. Windows works out the lighter accent step on its own, so that step is an estimate here.</p>
+      <div class="row fixed"><span class="box" style="background:#202020"></span><span class="n"><b>Mode</b><span>Dark, for Windows and for apps</span></span></div>
+    </section>
+    <section class="group" id="g-term">
+      <h2>Windows Terminal</h2>
+      <p class="dim">A color scheme named Packlit, with the terminal colors from colors.toml. The number is the contrast against the background.</p>
+    </section>
+    <section class="group">
+      <h2>Windows keeps its own</h2>
+      <ul class="keeps dim">
+        <li><b>Window and panel greys.</b> Dark mode has fixed neutral greys. The wallpaper tints them slightly through the transparency effect, nothing more.</li>
+        <li><b>Window borders.</b> One thin grey line. The cyan gradient border from Omarchy needs a separate tool.</li>
+        <li><b>Corners and glow.</b> Windows 11 draws its own rounded corners and shadow.</li>
+        <li><b>Chrome and Edge.</b> Picked by hand in the browser: #0b0a09.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const DEFAULTS={accent:'#b4965b',wp:0,background:'#090704',foreground:'#f3eee6',cursorColor:'#f3eee6',selectionBackground:'#1a1408',
+ black:'#0e0b07',red:'#e5534b',green:'#91c45a',yellow:'#e6b450',blue:'#59b0f0',purple:'#c27ae0',cyan:'#4fc8b8',white:'#e4ddd3',
+ brightBlack:'#a29e98',brightRed:'#f47067',brightGreen:'#a9d977',brightYellow:'#f5c96b',brightBlue:'#7cc3ff',brightPurple:'#d699f0',brightCyan:'#72dccd',brightWhite:'#fffbf4'};
+const WALLS=['#1a1408','#0e0b07','#000000'];
+const ANSI=['black','red','green','yellow','blue','purple','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightPurple','brightCyan','brightWhite'];
+const TERM=[
+ ['background','Background','The terminal window','background'],
+ ['foreground','Text','Everything typed and printed','foreground'],
+ ['cursorColor','Cursor','','foreground'],
+ ['selectionBackground','Selection','Behind selected text','selection'],
+ ['black','Black','','lighter_background'],['red','Red','Errors, removed lines','red'],['green','Green','Added lines, success','green'],
+ ['yellow','Yellow','Warnings','yellow'],['blue','Blue','Paths, folders','blue'],['purple','Purple','Branch names','magenta'],
+ ['cyan','Cyan','Links','cyan'],['white','White','','dark_foreground'],
+ ['brightBlack','Bright black','Comments, hints','muted'],['brightRed','Bright red','','bright_red'],['brightGreen','Bright green','','bright_green'],
+ ['brightYellow','Bright yellow','','bright_yellow'],['brightBlue','Bright blue','','bright_blue'],['brightPurple','Bright purple','','bright_magenta'],
+ ['brightCyan','Bright cyan','','bright_cyan'],['brightWhite','Bright white','','bright_foreground']];
+const KEY='packlit-windows-demo';
+const $=id=>document.getElementById(id);
+let state={...DEFAULTS,tab:'theme'};
+
+const hexOk=v=>/^#[0-9a-f]{6}$/i.test(v);
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function lum(h){const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+
+function row(key,name,where,src,parent){
+  const d=document.createElement('div');d.className='row';d.dataset.row=key;
+  d.innerHTML=`<input type="color" id="c-${key}" aria-label="${name} color"><span class="n"><b>${name}</b><span>${where}</span></span><input type="text" id="h-${key}" maxlength="7" spellcheck="false" aria-label="${name} hex value"><span class="meta"><span>${src}</span><span data-ratio></span></span>`;
+  parent.appendChild(d);
+  const c=d.querySelector('[type=color]'),h=d.querySelector('[type=text]');
+  c.addEventListener('input',()=>set(key,c.value));
+  h.addEventListener('input',()=>{const v=h.value.trim().toLowerCase();if(hexOk(v))set(key,v,h)});
+  h.addEventListener('blur',()=>{h.value=state[key]});
+  d.addEventListener('pointerenter',()=>light(key,true));d.addEventListener('pointerleave',()=>light(key,false));
+  d.addEventListener('focusin',()=>light(key,true));d.addEventListener('focusout',()=>light(key,false));
+}
+function build(){
+  const w=$('g-win');
+  row('accent','Accent','Switches, buttons, links, the selected item, the taskbar marker','colors.toml: accent',w);
+  const wr=document.createElement('div');wr.className='row fixed';wr.dataset.row='wallpaper';
+  wr.innerHTML=`<span class="box" id="wpbox"></span><span class="n"><b>Wallpaper</b><span class="words">${WALLS.map((c,i)=>`<button class="word mono" data-wp="${i}">${c}</button>`).join('')}</span></span>`;
+  w.appendChild(wr);
+  wr.addEventListener('pointerenter',()=>light('wallpaper',true));wr.addEventListener('pointerleave',()=>light('wallpaper',false));
+  wr.querySelectorAll('[data-wp]').forEach(b=>b.addEventListener('click',()=>{state.wp=+b.dataset.wp;render()}));
+  TERM.forEach(([k,n,wh,src])=>row(k,n,wh,'colors.toml: '+src,$('g-term')));
+  $('chips').innerHTML=ANSI.map(k=>`<i data-k="${k}"></i>`).join('');
+  document.querySelectorAll('#desk [data-k], #desk[data-k]').forEach(el=>el.addEventListener('click',e=>{
+    e.stopPropagation();const r=document.querySelector(`[data-row="${el.dataset.k}"]`);if(!r)return;
+    r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    (r.querySelector('[type=text]')||r.querySelector('button'))?.focus({preventScroll:true});}));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;render()}));
+  $('reset').addEventListener('click',()=>{state={...DEFAULTS,tab:state.tab};render()});
+  $('copy').addEventListener('click',async()=>{const t=$('out');try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Copied'}catch(e){t.focus();t.select();$('copy').textContent='Selected, press Ctrl C'}setTimeout(()=>$('copy').textContent='Copy',1800)});
+}
+function light(key,on){document.querySelectorAll(`#desk [data-k="${key}"]`).forEach(e=>e.classList.toggle('hl',on));if(key==='wallpaper')$('desk').classList.toggle('hl',on)}
+function set(key,val,from){state[key]=val;render(from)}
+
+function themeFile(){
+  const [r,g,b]=rgb(WALLS[state.wp]);
+  return `; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@ and writes the real
+; Packlit.theme next to the wallpapers. Colors come from ../colors.toml.
+
+[Theme]
+DisplayName=Packlit
+ThemeId={7C1B5A0E-6D0B-4B7E-9A51-0E0B07B4965B}
+
+[Control Panel\\Desktop]
+Wallpaper=@WALLPAPER@
+TileWallpaper=0
+WallpaperStyle=10
+Pattern=
+
+; Desktop color behind the wallpaper: ${WALLS[state.wp]}
+[Control Panel\\Colors]
+Background=${r} ${g} ${b}
+
+[Control Panel\\Cursors]
+DefaultValue=Windows Default
+
+[VisualStyles]
+Path=%SystemRoot%\\resources\\Themes\\Aero\\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+AutoColorization=0
+; accent ${state.accent}, as ARGB
+ColorizationColor=0XC4${state.accent.slice(1).toUpperCase()}
+SystemMode=Dark
+AppMode=Dark
+
+[boot]
+SCRNSAVE.EXE=
+
+[MasterThemeSelector]
+MTSM=RJSPBS
+
+[Sounds]
+SchemeName=@%SystemRoot%\\System32\\mmres.dll,-800
+`}
+function termFile(){
+  const s={name:'Packlit'};['background','foreground','cursorColor','selectionBackground',...ANSI].forEach(k=>s[k]=state[k].toUpperCase());
+  return JSON.stringify({schemes:[s]},null,2)+'\n';
+}
+function render(from){
+  const st=document.documentElement.style;
+  st.setProperty('--accent',state.accent);st.setProperty('--wallpaper',WALLS[state.wp]);
+  ['background','foreground','cursorColor','selectionBackground'].forEach(k=>st.setProperty('--t-'+k,state[k]));
+  document.querySelectorAll('#desk pre [data-k]').forEach(e=>{const k=e.dataset.k;if(ANSI.includes(k)||k==='foreground')e.style.color=state[k]});
+  document.querySelectorAll('#chips i').forEach(e=>e.style.background=state[e.dataset.k]);
+  ['accent',...TERM.map(t=>t[0])].forEach(k=>{
+    const c=$('c-'+k),h=$('h-'+k);c.value=state[k];if(h!==from)h.value=state[k];
+    const m=document.querySelector(`[data-row="${k}"] [data-ratio]`);
+    if(k==='foreground'||ANSI.includes(k)){const x=ratio(state[k],state.background);m.textContent=x.toFixed(1)+' : 1';m.className=(x<4.5&&k!=='black')?'low':''}
+  });
+  $('wpbox').style.background=WALLS[state.wp];
+  document.querySelectorAll('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.wp===state.wp));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
+  $('out').value=state.tab==='theme'?themeFile():termFile();
+  $('note').textContent=state.tab==='theme'
+    ?`Goes in windows/Packlit.theme.template. Install with: install.ps1 -Wallpaper ${state.wp+1}`
+    :'Goes in windows/packlit.terminal.json. Then run install.ps1 again and restart the terminal.';
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+}
+function start(saved){
+  let s=saved&&saved.accent?saved:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  if(s)for(const k in DEFAULTS){if(k==='wp'){if(WALLS[s.wp])state.wp=s.wp}else if(hexOk(s[k]||''))state[k]=s[k]}
+  if(s&&(s.tab==='term'||s.tab==='theme'))state.tab=s.tab;
+  build();render();
+  window.claude?.hot?.snapshot(()=>state);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

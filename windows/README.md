@@ -22,3 +22,7 @@ Everything is per user, nothing needs admin, and no registry keys are written by
 - Window borders. Windows has one accent color for title bars and borders together and no gradient, so the cyan gradient border isn't here. It takes a separate tool.
 - Corners and glow: Windows 11 draws its own.
 - Chrome and Edge: pick the color by hand (New tab > Customize > color picker, `#0b0a09`, from `../chromium.theme`).
+
+## Demo
+
+`demo.html` shows the theme on a mock Windows 11 desktop, with every color as an editable swatch. Open it in a browser and copy the two files out of it.
