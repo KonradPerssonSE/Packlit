@@ -20,3 +20,7 @@ Then pick Packlit in the theme switcher, or run `omarchy theme set packlit`.
 ## Editing
 
 `editor/index.html` is a visual editor for the theme: every color with contrast checks, the borders, corners, glow and Chrome seed, on a mock desktop. Open it in a browser and copy out `colors.toml`, `hyprland.lua` and `chromium.theme`.
+
+## Windows 11
+
+`windows/` holds the same palette for Windows 11: dark mode, brass accent, plain wallpaper and a Windows Terminal color scheme. See [windows/README.md](windows/README.md).

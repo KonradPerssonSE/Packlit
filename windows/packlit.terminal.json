@@ -1,0 +1,27 @@
+{
+  "schemes": [
+    {
+      "name": "Packlit",
+      "background": "#090704",
+      "foreground": "#F3EEE6",
+      "cursorColor": "#F3EEE6",
+      "selectionBackground": "#1A1408",
+      "black": "#0E0B07",
+      "red": "#E5534B",
+      "green": "#91C45A",
+      "yellow": "#E6B450",
+      "blue": "#59B0F0",
+      "purple": "#C27AE0",
+      "cyan": "#4FC8B8",
+      "white": "#E4DDD3",
+      "brightBlack": "#A29E98",
+      "brightRed": "#F47067",
+      "brightGreen": "#A9D977",
+      "brightYellow": "#F5C96B",
+      "brightBlue": "#7CC3FF",
+      "brightPurple": "#D699F0",
+      "brightCyan": "#72DCCD",
+      "brightWhite": "#FFFBF4"
+    }
+  ]
+}
