@@ -1,4 +1,4 @@
-; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@ and writes the real
+; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@, adds the slideshow and writes the real
 ; Packlit.theme next to the wallpapers. Colors come from ../colors.toml.
 
 [Theme]

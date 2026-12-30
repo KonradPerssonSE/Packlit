@@ -270,7 +270,7 @@ function set(key,val,from){state[key]=val;render(from)}
 
 function themeFile(){
   const [r,g,b]=rgb(WALLS[state.wp]);
-  return `; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@ and writes the real
+  return `; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@, adds the slideshow and writes the real
 ; Packlit.theme next to the wallpapers. Colors come from ../colors.toml.
 
 [Theme]
@@ -329,8 +329,8 @@ function render(from){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
   $('out').value=state.tab==='theme'?themeFile():termFile();
   $('note').textContent=state.tab==='theme'
-    ?`Goes in windows/Packlit.theme.template. Install with: install.ps1 -Wallpaper ${state.wp+1}`
-    :'Goes in windows/packlit.terminal.json. Then run install.ps1 again and restart the terminal.';
+    ?`Goes in windows/Packlit.theme.template. install.cmd uses the images in wallpapers; for this plain one: install.cmd -Wallpaper ${state.wp+1}`
+    :'Goes in windows/packlit.terminal.json. Then run install.cmd again and restart the terminal.';
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 }
 function start(saved){
