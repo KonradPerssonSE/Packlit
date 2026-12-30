@@ -1,0 +1,1 @@
+Put your wallpapers here (`.jpg`, `.png` or `.bmp`). `install.cmd` takes every image in this folder: one becomes the wallpaper, several become a slideshow in file-name order. With the folder empty, the plain Packlit wallpaper is used.

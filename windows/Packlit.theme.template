@@ -1,0 +1,38 @@
+; Packlit for Windows 11. install.ps1 fills in @WALLPAPER@, adds the slideshow and writes the real
+; Packlit.theme next to the wallpapers. Colors come from ../colors.toml.
+
+[Theme]
+DisplayName=Packlit
+ThemeId={7C1B5A0E-6D0B-4B7E-9A51-0E0B07B4965B}
+
+[Control Panel\Desktop]
+Wallpaper=@WALLPAPER@
+TileWallpaper=0
+WallpaperStyle=10
+Pattern=
+
+; Desktop color behind the wallpaper: selection #1a1408
+[Control Panel\Colors]
+Background=26 20 8
+
+[Control Panel\Cursors]
+DefaultValue=Windows Default
+
+[VisualStyles]
+Path=%SystemRoot%\resources\Themes\Aero\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+AutoColorization=0
+; accent #b4965b (brass), as ARGB
+ColorizationColor=0XC4B4965B
+SystemMode=Dark
+AppMode=Dark
+
+[boot]
+SCRNSAVE.EXE=
+
+[MasterThemeSelector]
+MTSM=RJSPBS
+
+[Sounds]
+SchemeName=@%SystemRoot%\System32\mmres.dll,-800
